@@ -3,29 +3,16 @@ const app = express();
 
 app.use(express.json());
 
-const mongoose = require('mongoose');
 const Books = require('./BookSchema');
 
-const port = process.env.PORT || 5000;
-const uri = process.env.MONGO_URI;
-
-const databaseConnect = async () => {
-  try {
-    await mongoose.connect(uri);
-    console.log('Successful Connection to MongoDB');
-  } catch (error) {
-    console.log(error);
-  }
-};
-
-databaseConnect();
-
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok" });
+});
 
 app.get("/books", async (req, res) => {
   const books = await Books.find();
   res.send(books);
 });
-
 
 app.get("/books/:id", async (req, res) => {
   try {
@@ -38,7 +25,6 @@ app.get("/books/:id", async (req, res) => {
     res.status(400).send("Invalid Book ID");
   }
 });
-
 
 app.post("/books", async (req, res) => {
   if (!req.body || !req.body.title || !req.body.author) {
@@ -54,7 +40,6 @@ app.post("/books", async (req, res) => {
   res.status(201).send(newBook);
 });
 
-
 app.delete("/books/:id", async (req, res) => {
   try {
     const book = await Books.findById(req.params.id);
@@ -69,6 +54,4 @@ app.delete("/books/:id", async (req, res) => {
   }
 });
 
-app.listen(port, "0.0.0.0", () => {
-  console.log(`Server running on ${port}`);
-});
+module.exports = app;
